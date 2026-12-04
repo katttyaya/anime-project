@@ -3,15 +3,12 @@ package com.example.animeproject.presentation.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.animeproject.presentation.viewmodel.AnimeDetailsViewModel
@@ -19,72 +16,69 @@ import com.example.animeproject.presentation.viewmodel.UiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AnimeDetailsScreen(viewModel: AnimeDetailsViewModel, onBackClick: () -> Unit) {
+fun AnimeDetailsScreen(
+    viewModel: AnimeDetailsViewModel,
+    onBackClick: () -> Unit
+) {
     val uiState by viewModel.uiState.collectAsState()
-    val isFav by viewModel.isFavorite.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text((uiState as? UiState.Success)?.data?.title ?: "Детали") },
+                title = { Text("Детали") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад")
-                    }
-                },
-                actions = {
-                    val a = (uiState as? UiState.Success)?.data
-                    if (a != null) {
-                        IconButton(onClick = { viewModel.toggleFavorite(a) }) {
-                            Icon(
-                                if (isFav) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                "Избранное",
-                                tint = if (isFav) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+                        Text("←", style = MaterialTheme.typography.titleLarge)
                     }
                 }
             )
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when (val s = uiState) {
-                is UiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                is UiState.Error -> Text(s.message, Modifier.align(Alignment.Center))
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            when (val state = uiState) {
+                is UiState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+                is UiState.Error -> {
+                    Text(
+                        text = state.message,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp)
+                    )
+                }
                 is UiState.Success -> {
-                    val a = s.data
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    val anime = state.data
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         AsyncImage(
-                            a.posterUrl, null,
-                            Modifier.fillMaxWidth().height(300.dp),
+                            model = anime.posterUrl,
+                            contentDescription = anime.title,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(400.dp),
                             contentScale = ContentScale.Crop
                         )
-                        Column(Modifier.padding(16.dp)) {
-                            Text(a.title, style = MaterialTheme.typography.headlineMedium)
-                            Spacer(Modifier.height(16.dp))
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                InfoBox("Рейтинг", a.rating)
-                                InfoBox("Эпизоды", a.episodes.toString())
-                                InfoBox("Статус", a.status)
-                            }
-                            Spacer(Modifier.height(24.dp))
-                            Text("Описание", style = MaterialTheme.typography.titleLarge)
-                            Spacer(Modifier.height(8.dp))
-                            Text(a.synopsis, style = MaterialTheme.typography.bodyLarge)
-                        }
+                        Text(anime.title, style = MaterialTheme.typography.headlineMedium)
+                        Text("Рейтинг: ${anime.rating}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Эпизоды: ${anime.episodes}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Статус: ${anime.status}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Описание:", style = MaterialTheme.typography.titleMedium)
+                        Text(anime.synopsis, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun InfoBox(label: String, value: String) {
-    Card(colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer)) {
-        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = MaterialTheme.typography.titleLarge)
-            Text(label, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

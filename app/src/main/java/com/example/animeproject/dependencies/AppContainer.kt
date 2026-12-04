@@ -1,15 +1,15 @@
 package com.example.animeproject.dependencies
 
 import android.content.Context
-import com.example.animeproject.data.local.SettingsDataStore
-import com.example.animeproject.data.local.database.AnimeDao
-import com.example.animeproject.data.local.database.AppDatabase
-import com.example.animeproject.data.network.RetrofitClient
-import com.example.animeproject.data.repository.AnimeRepositoryImpl
-import com.example.animeproject.domain.repository.AnimeRepository
-import com.example.animeproject.domain.usecase.GetAnimeListUseCase
-import com.example.animeproject.data.repository.ProfileRepositoryImpl
-import com.example.animeproject.domain.repository.ProfileRepository
+import com.example.animeproject.core.data.local.SettingsDataStore
+import com.example.animeproject.core.data.local.database.AnimeDao
+import com.example.animeproject.core.data.local.database.AppDatabase
+import com.example.animeproject.core.data.network.RetrofitClient
+import com.example.animeproject.core.data.repository.AnimeRepositoryImpl
+import com.example.animeproject.core.domain.repository.AnimeRepository
+import com.example.animeproject.core.domain.usecase.GetAnimeListUseCase
+import com.example.animeproject.core.data.repository.ProfileRepositoryImpl
+import com.example.animeproject.core.domain.repository.ProfileRepository
 
 interface AppContainer {
     val settingsDataStore: SettingsDataStore

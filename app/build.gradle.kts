@@ -75,4 +75,8 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
+    implementation(project(":core-domain"))
+    implementation(project(":core-data"))
+    implementation(project(":core-util"))
+    implementation(project(":feature-profile"))
 }

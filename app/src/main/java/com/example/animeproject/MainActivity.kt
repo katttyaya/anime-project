@@ -20,9 +20,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
-import com.example.animeproject.data.network.RetrofitClient
-import com.example.animeproject.presentation.screens.*
-import com.example.animeproject.presentation.viewmodel.*
+import com.example.animeproject.core.data.network.RetrofitClient
+import com.example.animeproject.feature.profile.screens.EditProfileScreen
+import com.example.animeproject.feature.profile.screens.PdfViewerScreen
+import com.example.animeproject.feature.profile.screens.ProfileScreen
+import com.example.animeproject.feature.profile.viewmodel.EditProfileViewModel
+import com.example.animeproject.feature.profile.viewmodel.ProfileViewModel
+import com.example.animeproject.presentation.screens.AnimeDetailsScreen
+import com.example.animeproject.presentation.screens.AnimeListScreen
+import com.example.animeproject.presentation.screens.FavoritesScreen
+import com.example.animeproject.presentation.screens.SettingsScreen
+import com.example.animeproject.presentation.viewmodel.AnimeDetailsViewModel
+import com.example.animeproject.presentation.viewmodel.AnimeListViewModel
+import com.example.animeproject.presentation.viewmodel.AnimeViewModelFactory
+import com.example.animeproject.presentation.viewmodel.FavoritesViewModel
+import com.example.animeproject.presentation.viewmodel.ProfileViewModelFactory
+import com.example.animeproject.presentation.viewmodel.SettingsViewModel
 import com.example.animeproject.ui.theme.AnimeProjectTheme
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -33,7 +46,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         RetrofitClient.init(this)
 
-        // Обработка клика по уведомлению при холодном запуске
         handleNotificationIntent(intent)
 
         setContent {
@@ -63,6 +75,7 @@ fun MainApp() {
     val context = LocalContext.current
     val container = remember { (context.applicationContext as AnimeApplication).container }
     val factory = remember { AnimeViewModelFactory(container) }
+    val profileFactory = remember { ProfileViewModelFactory(container) }
     val hasFilters by container.filterCache.hasActiveFilters.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -132,7 +145,7 @@ fun MainApp() {
                 SettingsScreen(vm, { navController.popBackStack() })
             }
             composable("profile") {
-                val vm: ProfileViewModel = viewModel(factory = factory)
+                val vm: ProfileViewModel = viewModel(factory = profileFactory)
                 val profile by vm.profile.collectAsState()
                 ProfileScreen(
                     viewModel = vm,
@@ -146,7 +159,7 @@ fun MainApp() {
                 )
             }
             composable("edit_profile") {
-                val vm: EditProfileViewModel = viewModel(factory = factory)
+                val vm: EditProfileViewModel = viewModel(factory = profileFactory)
                 EditProfileScreen(
                     viewModel = vm,
                     onDone = { navController.popBackStack() },

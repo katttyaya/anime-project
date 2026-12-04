@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.animeproject.dependencies.AppContainer
+import com.example.animeproject.feature.profile.viewmodel.EditProfileViewModel
+import com.example.animeproject.feature.profile.viewmodel.ProfileViewModel
 
 class ProfileViewModelFactory(
     private val container: AppContainer

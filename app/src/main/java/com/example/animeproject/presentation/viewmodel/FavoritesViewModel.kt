@@ -2,8 +2,8 @@ package com.example.animeproject.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.animeproject.domain.model.Anime
-import com.example.animeproject.domain.repository.AnimeRepository
+import com.example.animeproject.core.domain.model.Anime
+import com.example.animeproject.core.domain.repository.AnimeRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

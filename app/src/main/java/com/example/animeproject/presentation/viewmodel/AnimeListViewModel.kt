@@ -1,12 +1,12 @@
 package com.example.animeproject.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.animeproject.data.local.SettingsDataStore
+import com.example.animeproject.core.data.local.SettingsDataStore
+import com.example.animeproject.core.domain.model.Anime
+import com.example.animeproject.core.domain.repository.AnimeRepository
 import com.example.animeproject.dependencies.FilterCache
-import com.example.animeproject.domain.model.Anime
-import com.example.animeproject.domain.repository.AnimeRepository
-import com.example.animeproject.util.safeApiCall
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -38,14 +38,14 @@ class AnimeListViewModel(
 
     private suspend fun loadAnimeList(query: String, minRating: Float, status: String) {
         _uiState.value = UiState.Loading
-        val result = safeApiCall { repository.getAnimeList(query) }
-        result.onSuccess { list ->
+        try {
+            val list = repository.getAnimeList(query)
             val filtered = list.filter { anime ->
                 (status == "Any" || anime.status.equals(status, ignoreCase = true)) &&
                         (anime.rating.toFloatOrNull() ?: 0f) >= minRating
             }
             _uiState.value = UiState.Success(filtered)
-        }.onFailure {
+        } catch (e: Exception) {
             val favs = favorites.value
             _uiState.value = if (favs.isNotEmpty()) UiState.Success(favs)
             else UiState.Error("Нет сети. Показываю избранное.")

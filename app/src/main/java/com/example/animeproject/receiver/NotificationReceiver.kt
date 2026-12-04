@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.example.animeproject.util.NotificationHelper
+import com.example.animeproject.core.util.NotificationHelper
 
 class NotificationReceiver : BroadcastReceiver() {
 
