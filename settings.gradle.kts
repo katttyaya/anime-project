@@ -24,4 +24,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "anime project"
 include(":app")
- 
+include(":core-domain")
+include(":core-data")
+include(":core-util")
+include(":feature-profile")

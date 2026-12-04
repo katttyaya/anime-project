@@ -3,80 +3,82 @@ package com.example.animeproject.presentation.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.animeproject.domain.model.Anime
+import com.example.animeproject.presentation.viewmodel.AnimeDetailsViewModel
+import com.example.animeproject.presentation.viewmodel.UiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnimeDetailsScreen(
-    anime: Anime?,
+    viewModel: AnimeDetailsViewModel,
     onBackClick: () -> Unit
 ) {
-    if (anime == null) {
-        Box(modifier = Modifier.fillMaxSize()) { Text("Аниме не найдено") }
-        return
-    }
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(anime.title) },
+                title = { Text("Детали") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Назад")
+                        Text("←", style = MaterialTheme.typography.titleLarge)
                     }
                 }
             )
         }
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
         ) {
-            AsyncImage(
-                model = anime.posterUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp),
-                contentScale = ContentScale.Crop
-            )
-
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = anime.title, style = MaterialTheme.typography.headlineMedium)
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    InfoBox(label = "Рейтинг", value = anime.rating)
-                    InfoBox(label = "Эпизоды", value = anime.episodes.toString())
-                    InfoBox(label = "Статус", value = anime.status)
+            when (val state = uiState) {
+                is UiState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(text = "Описание", style = MaterialTheme.typography.titleLarge)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = anime.synopsis, style = MaterialTheme.typography.bodyLarge)
+                is UiState.Error -> {
+                    Text(
+                        text = state.message,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp)
+                    )
+                }
+                is UiState.Success -> {
+                    val anime = state.data
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        AsyncImage(
+                            model = anime.posterUrl,
+                            contentDescription = anime.title,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(400.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        Text(anime.title, style = MaterialTheme.typography.headlineMedium)
+                        Text("Рейтинг: ${anime.rating}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Эпизоды: ${anime.episodes}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Статус: ${anime.status}", style = MaterialTheme.typography.bodyLarge)
+                        Text("Описание:", style = MaterialTheme.typography.titleMedium)
+                        Text(anime.synopsis, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
-        }
-    }
-}
-
-@Composable
-fun InfoBox(label: String, value: String) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = value, style = MaterialTheme.typography.titleLarge)
-            Text(text = label, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
